@@ -1,0 +1,10 @@
+{
+  "name": "novaes-crm-ia",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Landing page do Novaes CRM IA",
+  "scripts": {
+    "start": "npx --yes serve -l 4173 .",
+    "build": "node -e \"console.log('static site ready')\""
+  }
+}
