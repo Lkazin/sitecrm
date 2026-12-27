@@ -80,6 +80,20 @@ function closeModals() {
   if (entradaAberta) marcarEntradaVista();
 }
 
+function setMensagemAberta(aberta) {
+  const copy = $("#mensagem-copy");
+  const toggle = $("#mensagem-toggle");
+  const card = copy?.closest(".mensagem-card");
+  if (!copy || !toggle) return;
+  copy.hidden = !aberta;
+  toggle.setAttribute("aria-expanded", aberta ? "true" : "false");
+  toggle.textContent = aberta ? "Recolher mensagem" : "Abrir mensagem";
+  card?.classList.toggle("is-open", aberta);
+  if (!aberta) {
+    $("#mensagem")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
 function setConversation(id) {
   const data = conversations[id];
   if (!data) return;
@@ -294,6 +308,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $$(".faq-item button").forEach((btn) => {
     btn.addEventListener("click", () => btn.parentElement.classList.toggle("open"));
+  });
+
+  $("#mensagem-toggle")?.addEventListener("click", () => {
+    const aberta = $("#mensagem-toggle").getAttribute("aria-expanded") === "true";
+    setMensagemAberta(!aberta);
   });
 
   $("#composer-form")?.addEventListener("submit", (event) => {
