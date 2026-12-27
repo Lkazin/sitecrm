@@ -36,6 +36,23 @@ const prices = {
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const ENTRADA_KEY = "novaes-entrada-vista";
+
+function entradaJaVista() {
+  try {
+    return localStorage.getItem(ENTRADA_KEY) === "1";
+  } catch (error) {
+    return false;
+  }
+}
+
+function marcarEntradaVista() {
+  try {
+    localStorage.setItem(ENTRADA_KEY, "1");
+  } catch (error) {
+    /* O navegador pode bloquear o armazenamento; a abertura curta continua disponível. */
+  }
+}
 
 function openModal(id) {
   const modal = document.getElementById(id);
@@ -54,11 +71,13 @@ function openModal(id) {
 }
 
 function closeModals() {
+  const entradaAberta = $("#modal-entrada")?.classList.contains("open");
   $$(".modal-backdrop").forEach((modal) => {
     modal.classList.remove("open");
     modal.setAttribute("aria-hidden", "true");
   });
   document.body.classList.remove("modal-open");
+  if (entradaAberta) marcarEntradaVista();
 }
 
 function setConversation(id) {
@@ -237,7 +256,7 @@ function startNeuralNet() {
 
 document.addEventListener("DOMContentLoaded", () => {
   startNeuralNet();
-  openModal("modal-entrada");
+  if (!entradaJaVista()) openModal("modal-entrada");
   $("#menu-toggle")?.addEventListener("click", () => {
     $(".nav")?.classList.toggle("open");
   });
@@ -245,6 +264,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $$("[data-open]").forEach((el) => {
     el.addEventListener("click", (event) => {
       event.preventDefault();
+      if ($("#modal-entrada")?.classList.contains("open")) marcarEntradaVista();
       openModal(el.dataset.open);
       $(".nav")?.classList.remove("open");
     });
